@@ -80,7 +80,7 @@
           <details class="method">
             <summary>How it works</summary>
             <p>The index compares the forecast high or low temperature from four weather models: NOAA's GFS and AIGFS, and ECMWF's IFS and AIFS. It looks at two things: how much each model has changed its mind between its latest daily runs (65% of the score) and how far apart the models are now (35%).</p>
-            <p>Both are measured against the last 30 days for the same place and the same number of days ahead. A score of 50 is a usual amount of disagreement, 75 is about twice the usual, and 29 is about half.</p>
+            <p>Both are measured against the last 30 days for the same place and the same number of days ahead. A score of 50 is the usual amount of disagreement, 75 is about twice the usual, and 88 is about three times. Scores get closer to 100 but never pass it.</p>
             <p>It updates twice a day, after each model's 00Z and 12Z runs arrive. In the 12Z update, some early-morning lows come from the run before.</p>
           </details>
           <p class="credit"><span><span id="cycles"></span> <span id="updated"></span></span> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></p>
