@@ -31,6 +31,7 @@ jobs:
       - name: Rebuild the index
         id: rebuild
         if: github.event_name != 'push'
+        timeout-minutes: 15
         continue-on-error: true        # if the data can't be collected, publish with yesterday's
         run: |
           node tools/update.mjs

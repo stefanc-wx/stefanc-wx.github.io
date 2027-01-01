@@ -2,8 +2,12 @@
 // Finished days are kept in tools/history, so a normal run asks only for yesterday and the days ahead: about 900 of
 // the 10,000 free calls a day, in about four minutes. It runs twice a day, and the second run has no past day to add. If days were missed, it fetches those too.
 // If too much data is missing it stops and leaves every file alone.
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { MODELS, RUN_INFO, K, addDays, pastDates, datesToFetch, callsPerPlace, dailyExtremes, dayRecord, assemble, toFile } from './volatility.mjs';
+
+// Node gives each address only a quarter of a second to connect, which is short for a server across an ocean
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 const here = (p) => new URL(p, import.meta.url);
 const points = JSON.parse(readFileSync(here('./points.json')));
@@ -26,21 +30,26 @@ const length = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
 const pause = Math.ceil(60 * BATCH * callsPerPlace(length) / 540);      // stay under 600 calls a minute
 console.log(`${Object.keys(history).length} of 30 past days are saved. Fetching ${start} to ${end}, about ${Math.round(places.length * callsPerPlace(length))} calls.`);
 
-async function get(batch) {
+// Returns one result per place, or null if it can't be reached after a few tries
+async function get(batch, tries) {
   const q = new URLSearchParams({
     latitude: batch.map((p) => p[0]), longitude: batch.map((p) => p[1]),
     hourly: K.map((k) => 'temperature_2m_previous_day' + k), models: MODELS,
     temperature_unit: 'fahrenheit', start_date: start, end_date: end, timezone: 'auto'
   });
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= tries; attempt++) {
     try {
       const r = await fetch('https://previous-runs-api.open-meteo.com/v1/forecast?' + q, { signal: AbortSignal.timeout(60000) });
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.reason || r.status);
       return (Array.isArray(j) ? j : [j]).map((one) => dailyExtremes(one.hourly));
-    } catch (e) { console.warn(`Attempt ${attempt}: ${e.message}`); await wait(30 * attempt); }
+    } catch (e) {
+      const why = [e.message, e.cause?.code, e.cause?.message, ...(e.cause?.errors || []).map((q) => q.message)].filter(Boolean).join(' | ');
+      console.warn(`Attempt ${attempt}: ${why}`);
+      if (attempt < tries) await wait(/limit/i.test(e.message) ? 65 : 4 * attempt ** 2);   // a rate limit clears after a minute
+    }
   }
-  return batch.map(() => null);
+  return null;
 }
 
 // The start time of each model's newest run, such as 2026-12-31T00:00:00.000Z
@@ -53,12 +62,19 @@ const cycles = () => Promise.all(RUN_INFO.map(async (name) => {
 }));
 
 const updated = new Date().toISOString(), before = await cycles();
-const results = [];
-for (let i = 0; i < places.length; i += BATCH) {
-  results.push(...await get(places.slice(i, i + BATCH)));
-  console.log(`${results.length} of ${places.length}`);
-  if (results.length < places.length) await wait(pause);
+const results = places.map(() => null), missed = [];
+async function collect(first, tries) {
+  const got = await get(places.slice(first, first + BATCH), tries);
+  if (got) got.forEach((r, n) => { results[first + n] = r; });
+  console.log(`${results.filter(Boolean).length} of ${places.length}`);
+  await wait(pause);
+  return Boolean(got);
 }
+for (let first = 0; first < places.length; first += BATCH) {
+  if (!await collect(first, 4)) missed.push(first);
+  if (missed.length > 5) throw new Error('Open-Meteo could not be reached too many times');
+}
+for (const first of missed) await collect(first, 6);         // one more round for the ones that failed
 // If a new run arrived while this was collecting, that model's cycle is uncertain, so leave it blank
 const after = await cycles();
 const used = before.map((c, i) => (c === after[i] ? c : null));
