@@ -28,9 +28,19 @@ jobs:
           node-version: 24
       - name: Test the index calculation
         run: node --test tools/volatility.test.mjs
+      - name: See if this scheduled run is needed
+        id: due
+        if: github.event_name == 'schedule'
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { isDue } from './tools/volatility.mjs';
+            const updated = readFileSync('data/volatility.js', 'utf8').match(/\"updated\":\"([^\"]+)/)[1];
+            console.log('needed=' + isDue(updated, new Date().toISOString()));
+          " | tee -a "$GITHUB_OUTPUT"
       - name: Rebuild the index
         id: rebuild
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch' || steps.due.outputs.needed == 'true'
         timeout-minutes: 15
         continue-on-error: true        # if the data can't be collected, publish with yesterday's
         run: |

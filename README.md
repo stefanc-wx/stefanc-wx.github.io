@@ -13,7 +13,7 @@ The personal website of Stefan Cecelski. Plain HTML, CSS, and JavaScript, with n
 
 ## Model Volatility Index
 
-`.github/workflows/site.yml` runs twice a day, at 08:37 and 20:37 UTC, when every model's 00Z or 12Z run is in. It collects the newest forecasts from Open-Meteo, works out the index, saves `data/volatility.js`, and publishes the site. Visitors' browsers never call Open-Meteo.
+`.github/workflows/site.yml` runs twice a day, at 08:37 and 20:37 UTC, when every model's 00Z or 12Z run is in. GitHub sometimes drops scheduled runs, so the schedule can list extra times as backups: a run does nothing if the index has already been updated since 08:30 or 20:30 UTC. It collects the newest forecasts from Open-Meteo, works out the index, saves `data/volatility.js`, and publishes the site. Visitors' browsers never call Open-Meteo.
 
 - **Models:** GFS, ECMWF IFS, ECMWF AIFS, and AIGFS. Variables: daily high and low temperature (midnight to midnight, local time), one to five days ahead.
 - **Run-to-run change (65%):** the average change in each model's forecast across three runs, each about 24 hours apart.

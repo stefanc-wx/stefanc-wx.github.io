@@ -51,6 +51,12 @@ export function dayRecord(results, date) {
 
 export const addDays = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 export const pastDates = (today) => Array.from({ length: PAST }, (_, i) => addDays(today, i - PAST));
+// A scheduled run is needed only if there has been no update since the last update time (08:30 or 20:30 UTC) passed,
+// so the backup runs do nothing when the first one worked
+export function isDue(updated, now) {
+  const t = Date.parse(now), slot = [-28, -16, -4, 8, 20].map((h) => Date.parse(now.slice(0, 10) + 'T00:30:00Z') + h * 3600000).filter((s) => s <= t).pop();
+  return Date.parse(updated) < slot;
+}
 // The days to request: from the first of the last 30 that isn't saved (normally yesterday) to the last forecast day
 export const datesToFetch = (today, history) => ({ start: pastDates(today).find((d) => !history[d]) || today, end: addDays(today, Math.max(...LEADS)) });
 // Open-Meteo counts every 10 variables as a call, and more again for requests longer than two weeks

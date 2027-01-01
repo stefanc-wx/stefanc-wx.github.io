@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MODELS, K, PAST, LEADS, dailyExtremes, ingredients, dayRecord, score, toScore, traces, assemble, addDays, pastDates, datesToFetch, callsPerPlace } from './volatility.mjs';
+import { MODELS, K, PAST, LEADS, dailyExtremes, ingredients, dayRecord, score, toScore, traces, assemble, addDays, pastDates, datesToFetch, callsPerPlace, isDue } from './volatility.mjs';
 
 const TODAY = '2026-12-31', ALL = Array.from({ length: PAST + 6 }, (_, i) => addDays(TODAY, i - PAST));
 const make = (f, days = ALL) => MODELS.map((_, m) => K.map((k) => days.map((_, d) => f(m, k, d))));
@@ -60,4 +60,13 @@ test('saved days plus the newest day give the same file as downloading everythin
   const daily = { ...JSON.parse(JSON.stringify(history)), '2026-12-30': dayRecord(recent, '2026-12-30') };
   assert.deepEqual(assemble(points, recent, daily, TODAY, 'now'), assemble(points, full, history, TODAY, 'now'));
   assert.equal(LEADS.length, 5);
+});
+test('a backup run is skipped once the update it backs up has worked', () => {
+  const due = (updated, now) => isDue(`2027-01-0${updated}:00.000Z`, `2027-01-0${now}:00.000Z`);
+  assert.equal(due('1T20:37', '2T08:37'), true);    // the first try of the morning
+  assert.equal(due('2T08:37', '2T09:37'), false);   // it worked, so the backup has nothing to do
+  assert.equal(due('1T20:37', '2T09:37'), true);    // it was dropped or failed, so the backup runs
+  assert.equal(due('2T20:10', '2T20:37'), true);    // a run by hand just before doesn't count
+  assert.equal(due('1T20:40', '2T02:00'), false);   // a very late backup, after midnight
+  assert.equal(due('1T12:27', '2T02:00'), true);
 });
