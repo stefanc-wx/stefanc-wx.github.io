@@ -27,9 +27,9 @@ test('columns nearer than the lead are the same run, so they are never compared'
   assert.equal(traces(h, PAST + 4, 4)[0].length, 4);                  // columns 7, 6, 5 and 4
 });
 test('missing models are left out, and fewer than three gives no score', () => {
-  const h = make(() => 50); h[4] = h[4].map((k) => k.map(() => null));
-  assert.equal(ingredients(h, 0, 1).n, 4);
-  h[3] = h[4]; h[2] = h[4];
+  const h = make(() => 50); h[3] = h[3].map((k) => k.map(() => null));
+  assert.equal(ingredients(h, 0, 1).n, 3);
+  h[2] = h[3];
   assert.equal(ingredients(h, 0, 1), null);
 });
 test('daily highs and lows need a full day of hours', () => {
@@ -48,7 +48,7 @@ test('a normal day fetches only yesterday and the days ahead', () => {
   delete saved['2026-12-27'];                               // a missed run is caught up
   assert.equal(datesToFetch(TODAY, saved).start, '2026-12-27');
   assert.equal(datesToFetch(TODAY, {}).start, '2026-12-01');
-  assert.equal(callsPerPlace(7), 3.5); assert.equal(callsPerPlace(36), 9);
+  assert.equal(callsPerPlace(7), 2.8); assert.ok(Math.abs(callsPerPlace(36) - 7.2) < 1e-9);
 });
 test('saved days plus the newest day give the same file as downloading everything', () => {
   const noisy = (seed) => make((m, k, d) => Math.round(500 + 90 * Math.sin(seed + m * 7.1 + k * 3.3 + d * 1.7)) / 10);

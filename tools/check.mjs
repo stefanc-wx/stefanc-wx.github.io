@@ -19,7 +19,7 @@ need(!/[\w.+-]+@[\w-]+\.\w+/.test(html), 'index.html contains an email address')
 // The index data must be complete enough to draw
 const text = read('data/volatility.js'), data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 const good = (scores) => scores?.length === 5 && scores.every((s) => s >= 0 && s <= 100);
-need(data.dates.length === 5 && data.models.length === 5, 'The index needs five dates and five models');
+need(data.dates.length === 5 && data.models.length === 4, 'The index needs five dates and four models');
 need(!Number.isNaN(Date.parse(data.updated)), 'The index has no update time');
 need(data.points.length >= 200, `Only ${data.points.length} map points`);
 need(data.cities.length >= 60 && data.cities.some((c) => c.name === 'Washington, DC'), 'Cities are missing');

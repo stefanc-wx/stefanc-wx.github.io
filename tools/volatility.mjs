@@ -4,9 +4,9 @@
 // For a date D days ahead, columns 0..D therefore all hold the newest run, and only columns D, D+1, D+2...
 // are different runs. Comparing column 0 with column 1 for a day further out would always give "no change".
 
-export const MODELS = ['gfs_global', 'ecmwf_ifs025', 'ecmwf_aifs025_single', 'gem_global', 'ncep_aigfs025'];
+export const MODELS = ['gfs_global', 'ecmwf_ifs025', 'ecmwf_aifs025_single', 'ncep_aigfs025'];
 // Where Open-Meteo lists each model's newest run, in the same order as MODELS
-export const RUN_INFO = ['ncep_gfs013', 'ecmwf_ifs025', 'ecmwf_aifs025_single', 'cmc_gem_gdps_15km', 'ncep_aigfs025'];
+export const RUN_INFO = ['ncep_gfs013', 'ecmwf_ifs025', 'ecmwf_aifs025_single', 'ncep_aigfs025'];
 export const VARIABLES = ['high', 'low'];   // daily high and low temperature
 export const LEADS = [1, 2, 3, 4, 5];
 export const PAST = 30;                  // days of recent forecasts that define "usual"
@@ -39,14 +39,14 @@ export function ingredients(values, day, lead) {
 export const toScore = (d) => Math.round(100 * (1 - 2 ** -d));
 
 // What is kept for each finished day, so its forecasts never have to be downloaded again:
-// { places, high, low }, each a list with one entry per place: [change, spread] for lead 1, then lead 2, and so on
+// { places, models, high, low }. high and low have one entry per place: [change, spread] for lead 1, then lead 2, and so on
 const cut = (x) => Math.round(x * 100) / 100;
 export function dayRecord(results, date) {
   const of = (what) => results.map((r) => {
     const day = r ? r.days.indexOf(date) : -1;
     return day < 0 ? null : LEADS.flatMap((lead) => { const g = ingredients(r[what], day, lead); return g ? [cut(g.run), cut(g.spread)] : [null, null]; });
   });
-  return { places: results.length, high: of('high'), low: of('low') };
+  return { places: results.length, models: MODELS.join(), high: of('high'), low: of('low') };
 }
 
 export const addDays = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -96,6 +96,6 @@ export function assemble(points, results, history, today, updated, cycles = MODE
     }])) };
   }).filter(Boolean);
   if (!cities.some((c) => c.name === 'Washington, DC')) throw new Error('Washington, DC is missing');
-  return { updated, cycles, dates: LEADS.map((lead) => addDays(today, lead)), models: ['GFS', 'ECMWF IFS', 'ECMWF AIFS', 'GEM', 'AIGFS'], points: grid, cities };
+  return { updated, cycles, dates: LEADS.map((lead) => addDays(today, lead)), models: ['GFS', 'ECMWF IFS', 'ECMWF AIFS', 'AIGFS'], points: grid, cities };
 }
 export const toFile = (data) => '// Built by tools/update.mjs. Do not edit by hand. Weather data by Open-Meteo.com (CC BY 4.0), processed into an index.\nwindow.VOLATILITY = ' + JSON.stringify(data) + ';\n';

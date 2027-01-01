@@ -1,6 +1,6 @@
 // Collects the newest forecasts from Open-Meteo and rebuilds data/volatility.js. Run with: node tools/update.mjs
-// Finished days are kept in tools/history, so a normal run asks only for yesterday and the days ahead: about 1,100 of
-// the 10,000 free calls a day, in about two minutes. If days were missed, it fetches those too.
+// Finished days are kept in tools/history, so a normal run asks only for yesterday and the days ahead: about 900 of
+// the 10,000 free calls a day, in about four minutes. It runs twice a day, and the second run has no past day to add. If days were missed, it fetches those too.
 // If too much data is missing it stops and leaves every file alone.
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { MODELS, RUN_INFO, K, addDays, pastDates, datesToFetch, callsPerPlace, dailyExtremes, dayRecord, assemble, toFile } from './volatility.mjs';
@@ -19,7 +19,7 @@ const history = {};
 for (const date of pastDates(today)) {
   if (!existsSync(file(date))) continue;
   const saved = JSON.parse(readFileSync(file(date)));
-  if (saved.places === places.length) history[date] = saved;
+  if (saved.places === places.length && saved.models === MODELS.join()) history[date] = saved;
 }
 const { start, end } = datesToFetch(today, history);
 const length = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;

@@ -2,9 +2,9 @@
 @font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 
 :root{color-scheme:light;--bg:#F2F6F7;--card:#FFFFFF;--ink:#13222D;--mut:#34495A;--faint:#4A5F6E;--line:#C3D0D7;--acc:#1746B8;--on:#FFFFFF;--tint:#E6EEFB;--edge:#86A0AF;--coast:#49677A;--foot:#13222D;
-  --m0:#1746B8;--m1:#C42B2B;--m2:#B26F00;--m3:#49677A;--m4:#7A3E9D}
+  --m0:#1746B8;--m1:#C42B2B;--m2:#B26F00;--m3:#7A3E9D}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0F1C25;--card:#152732;--ink:#EAF2F5;--mut:#BCCBD3;--faint:#9FB3BE;--line:#2F4654;--acc:#93B8FF;--on:#0F1C25;--tint:#1C3550;--edge:#527083;--coast:#9DB6C4;--foot:#09131A;
-  --m0:#93B8FF;--m1:#FF8A80;--m2:#FFC04D;--m3:#9DB6C4;--m4:#D3A4F0}
+  --m0:#93B8FF;--m1:#FF8A80;--m2:#FFC04D;--m3:#D3A4F0}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}

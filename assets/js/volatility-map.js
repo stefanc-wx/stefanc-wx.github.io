@@ -167,7 +167,7 @@
   const cycles = D.cycles || [], known = cycles.filter(Boolean);
   if (known.length) {
     const groups = [...new Set(known)].sort().reverse().map((t) => [t, D.models.filter((_, m) => cycles[m] === t)]);
-    $('cycles').textContent = 'Model cycle' + (groups.length > 1 ? 's' : '') + ': ' + groups.map(([t, names]) => z(t) + ' ' + utcDay(t) + (names.length === D.models.length ? ' (all five models)' : ' (' + names.join(', ') + ')')).join('; ');
+    $('cycles').textContent = 'Model cycle' + (groups.length > 1 ? 's' : '') + ': ' + groups.map(([t, names]) => z(t) + ' ' + utcDay(t) + (names.length === D.models.length ? ' (all models)' : ' (' + names.join(', ') + ')')).join('; ');
   }
   $('updated').textContent = 'Updated ' + new Date(D.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ' (' + D.updated.slice(11, 16) + 'Z)';
   read(); draw();

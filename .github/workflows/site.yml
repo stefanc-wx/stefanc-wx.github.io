@@ -1,10 +1,11 @@
-# Publishes the site after every change, and rebuilds the Model Volatility Index once a day.
+# Publishes the site after every change, and rebuilds the Model Volatility Index twice a day.
 name: Site
 on:
   push:
     branches: [master]
   schedule:
-    - cron: '37 8 * * *'    # 08:37 UTC: after all five models' 00Z runs arrive (about 08Z) and before the 06Z runs do (about 10Z)
+    # After every model's 00Z or 12Z run has arrived (about 08Z and 20Z) and before the next runs start to (about 10Z and 22Z)
+    - cron: '37 8,20 * * *'
   workflow_dispatch:
 permissions:
   contents: write
