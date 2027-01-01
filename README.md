@@ -27,6 +27,11 @@ Open-Meteo's `previous_dayK` values are forecasts made K days before the valid t
 
 Run it by hand with `node tools/update.mjs` (about two minutes and 1,100 of the 10,000 free calls a day; rebuilding all 30 days of history takes about six minutes and 2,800 calls). Test it with `node --test tools/volatility.test.mjs`.
 
+## Checks
+
+- **On every branch** (`.github/workflows/check.yml`): tests the index calculation, then `tools/check.mjs` looks for broken links, missing files, incomplete index data, and email addresses on the page. If the index code differs from `master`, it also does a trial update with live data and saves nothing.
+- **Before publishing** (`.github/workflows/site.yml`): the same tests and checks. If they fail, the live site stays as it was. If only the daily data fails, the site is published with the previous index and the run is marked as failed.
+
 ## Credits
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use. Boundaries from [us-atlas](https://github.com/topojson/us-atlas) (U.S. Census Bureau). Typeface: Archivo (SIL Open Font License).
