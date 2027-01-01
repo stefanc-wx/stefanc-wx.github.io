@@ -1,17 +1,280 @@
----
-layout: default
----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stefan Cecelski, Ph.D. | Meteorological Data Scientist and Engineer</title>
+  <meta name="description" content="Stefan Cecelski is a meteorological data scientist and engineer who leads science operations at Vaisala Xweather, working across weather prediction, deep learning models, and AWS.">
+  <link rel="canonical" href="https://stefanc-wx.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://stefanc-wx.github.io/">
+  <meta property="og:title" content="Stefan Cecelski, Ph.D.">
+  <meta property="og:description" content="I build weather and cloud solutions for hard problems.">
+  <meta property="og:image" content="https://stefanc-wx.github.io/assets/images/stefan-cecelski.jpg">
+  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    // Set light or dark before the page draws, so it doesn't flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    })();
+  </script>
+  <script src="data/volatility.js" defer></script>
+  <script src="assets/js/map-shapes.js" defer></script>
+  <script src="assets/js/volatility-map.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
 
-{% include career-profile.html %}
+  <header class="wrap top">
+    <a class="name" href="#main">Stefan Cecelski, Ph.D.</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#skills">Skills</a>
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#publications">Publications</a>
+      <a class="cv" href="assets/docs/Cecelski_cv.pdf">Download CV</a>
+      <button type="button" class="theme" id="theme" aria-label="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
 
-{% include skills.html %}
+  <main id="main">
+    <section class="hero">
+      <div class="intro">
+        <h1>I build weather and cloud solutions for hard problems.</h1>
+        <p>I'm a meteorological data scientist and engineer who leads science operations at Vaisala Xweather. My work joins weather prediction, data, deep learning models, and AWS to turn new research into scalable, cost-effective weather solutions.</p>
+        <p class="actions"><a class="button" href="#skills">See what I do</a> <a href="https://www.linkedin.com/in/stefan-cecelski-43874654">Connect on LinkedIn</a></p>
+      </div>
 
-{% include certifications.html %}
+      <div class="index" id="index">
+        <canvas id="map" role="img" aria-label="Map of the United States shaded by how much weather models disagree"></canvas>
+        <div class="panel" id="panel">
+          <p class="panel-title"><strong>Model Volatility Index</strong> <span>How much weather models disagree on temperature</span></p>
+          <div class="controls">
+            <div class="lookup">
+              <label for="city">Look up a city</label>
+              <input id="city" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="city-list">
+              <ul id="city-list" role="listbox" aria-label="Cities" hidden></ul>
+            </div>
+            <div class="which" role="group" aria-label="Temperature to compare">
+              <span aria-hidden="true">Temperature</span>
+              <div><button type="button" data-what="high" aria-pressed="true">High</button><button type="button" data-what="low" aria-pressed="false">Low</button></div>
+            </div>
+            <div class="day">
+              <label for="day"><span>Forecast for</span> <output id="day-name" for="day"></output></label>
+              <input id="day" type="range" min="1" max="5" step="1" value="4">
+            </div>
+          </div>
+          <div class="reading">
+            <p class="score" aria-live="polite"><span id="score"></span> <span><strong id="verdict"></strong> <span id="times"></span></span></p>
+            <svg id="traces" role="img"></svg>
+            <ul class="models" id="models"></ul>
+          </div>
+          <details class="method">
+            <summary>How it works</summary>
+            <p>The index compares the forecast high or low temperature from five weather models: NOAA's GFS and AIGFS, ECMWF's IFS and AIFS, and Canada's GEM. It looks at two things: how much each model has changed its mind between its latest daily runs (65% of the score) and how far apart the models are now (35%).</p>
+            <p>Both are measured against the last 30 days for the same place and the same number of days ahead. A score of 50 is a usual amount of disagreement, 75 is about twice the usual, and 29 is about half.</p>
+          </details>
+          <p class="credit"><span><span id="cycles"></span> <span id="updated"></span></span> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></p>
+        </div>
+      </div>
+    </section>
 
-{% unless site.data.data.sidebar.education %}
-  {% include education.html %}
-{% endunless %}
+    <section class="band card" id="skills">
+      <div class="wrap stack">
+        <div>
+          <h2>What I work with</h2>
+          <p class="lead">Select a skill to see where I've used it.</p>
+        </div>
+        <div class="skills">
+        <div class="skill-head" aria-hidden="true"><span>Skill</span><span>What I do</span><span>Tools and experience</span></div>
+        <div class="skill">
+          <button type="button" class="skill-row" data-skill="model" aria-expanded="false" aria-controls="proof-model">
+            <span class="skill-name">Weather modeling</span>
+            <span class="skill-text"><span class="skill-label">What I do</span>Physics-based global, regional, and ensemble forecasting, tuned for cloud and bare-metal HPC</span>
+            <span class="skill-text"><span class="skill-label">Tools and experience</span>FV3GFS, WRF</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </button>
+          <div class="proof" id="proof-model" hidden></div>
+        </div>
+        <div class="skill">
+          <button type="button" class="skill-row" data-skill="cloud" aria-expanded="false" aria-controls="proof-cloud">
+            <span class="skill-name">Cloud and HPC</span>
+            <span class="skill-text"><span class="skill-label">What I do</span>Architect highly resilient, cost-effective clusters and serverless platforms</span>
+            <span class="skill-text"><span class="skill-label">Tools and experience</span>AWS ParallelCluster, EC2, Lambda, Fargate, FSx for Lustre</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </button>
+          <div class="proof" id="proof-cloud" hidden></div>
+        </div>
+        <div class="skill">
+          <button type="button" class="skill-row" data-skill="ai" aria-expanded="false" aria-controls="proof-ai">
+            <span class="skill-name">AI weather models</span>
+            <span class="skill-text"><span class="skill-label">What I do</span>Run, optimize, and validate deep learning models, from rapidly updating nowcasts to medium-range global forecasts</span>
+            <span class="skill-text"><span class="skill-label">Tools and experience</span>NVIDIA FourCastNet and StormScope, ECMWF AIFS, in-house nowcasting models, cloud GPUs</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </button>
+          <div class="proof" id="proof-ai" hidden></div>
+        </div>
+        <div class="skill">
+          <button type="button" class="skill-row" data-skill="data" aria-expanded="false" aria-controls="proof-data">
+            <span class="skill-name">Weather data</span>
+            <span class="skill-text"><span class="skill-label">What I do</span>Build cloud-optimized AWS systems that ingest, curate, and transform weather data in real time and at scale</span>
+            <span class="skill-text"><span class="skill-label">Tools and experience</span>Python, xarray, Pandas, ecCodes, boto3, Zarr, netCDF, GRIB</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </button>
+          <div class="proof" id="proof-data" hidden></div>
+        </div>
+        <div class="skill">
+          <button type="button" class="skill-row" data-skill="lead" aria-expanded="false" aria-controls="proof-lead">
+            <span class="skill-name">Technical leadership</span>
+            <span class="skill-text"><span class="skill-label">What I do</span>Lead an eight-person team and set the technical roadmap for new weather solutions, from research idea to launch</span>
+            <span class="skill-text"><span class="skill-label">Tools and experience</span>Technical lead for Vaisala Xweather's AI lightning forecasts with NVIDIA and for Maxar's award-winning AWS system</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </button>
+          <div class="proof" id="proof-lead" hidden></div>
+        </div>
+        </div>
+        <p class="cert"><strong>AWS Certified Solutions Architect, Associate</strong> <span>Valid through 2028</span> <a href="https://www.credly.com/badges/69091308-4c8a-4c1b-b178-8abf904f41dd">Verify on Credly</a></p>
+      </div>
+    </section>
 
-{% include experiences.html %}
+    <section class="band" id="work">
+      <div class="wrap stack work">
+        <div class="stack-small">
+          <h2>Selected work</h2>
+          <p class="active-skill" hidden><span>Highlighting <strong></strong></span> <button type="button" class="clear-skill">Show everything</button></p>
+        </div>
+        <article class="project" id="work-lightning" data-tags="cloud ai data lead" data-label="AI lightning forecasts">
+          <h3>AI lightning forecasts, powered by proprietary lightning data</h3>
+          <div>
+            <p>At Vaisala Xweather, I was technical lead for operational forecasts on AWS that pair our own lightning observations with NVIDIA's StormScope model.</p>
+            <a href="https://www.xweather.com/blog/vaisala-xweather-collaborates-with-nvidia-to-deliver-ai-powered-early-warning-for-high-impact-weather">Read the announcement</a>
+          </div>
+        </article>
+        <article class="project" id="work-maxar" data-tags="model cloud lead" data-label="58% faster than NOAA's supercomputer">
+          <h3>A global forecast, 58% faster than NOAA's supercomputer</h3>
+          <div>
+            <p>I was technical lead for the cloud HPC system Maxar built on AWS to run the FV3GFS global model. AWS named it Best High Performance Computing Solution in its 2020 Public Sector Partner Awards.</p>
+            <a href="https://blog.maxar.com/news-events/2020/maxar-wins-aws-2020-public-sector-partner-award-for-best-high-performance-computing-solution">Read about the award</a>
+          </div>
+        </article>
+        <div class="pair">
+          <article id="work-patents" data-tags="data" data-label="Weather risk-scoring patents">
+            <h3>Three U.S. patents that turn weather into a risk score</h3>
+            <p>Methods for combining weather data sources and scoring how severe a peril is, including ice storms and freezing rain. Developed at Weather Analytics with E. D. Cousins.</p>
+            <a href="https://patents.google.com/patent/US11644597B2/en">View patent 11,644,597</a>
+          </article>
+          <article id="work-julia" data-tags="model" data-label="How Hurricane Julia formed">
+            <h3>How Hurricane Julia formed and whether it could be predicted</h3>
+            <p>My doctoral research at the University of Maryland used ensemble simulations to study a hurricane's origins in an African easterly wave. It produced four journal papers and a NASA fellowship.</p>
+            <a href="https://drum.lib.umd.edu/items/818b5e9a-2f27-42f5-800f-fed1b25aa2f7">Read the dissertation</a>
+          </article>
+        </div>
+      </div>
+    </section>
 
-{% include publications.html %}
+    <section class="band card" id="experience">
+      <div class="wrap about">
+        <div class="stack-small">
+          <h2>Experience</h2>
+          <p class="active-skill" hidden><span>Highlighting <strong></strong></span> <button type="button" class="clear-skill">Show everything</button></p>
+          <img src="assets/images/stefan-cecelski.jpg" width="800" height="800" loading="lazy" alt="Stefan Cecelski, smiling, in a patterned collared shirt">
+          <p class="bio">Based in Maryland, USA. Off the clock, I'm a proud parent who loves nature, birding, hiking, and traveling abroad.</p>
+        </div>
+        <ol class="roles">
+          <li id="role-vaisala" data-tags="model cloud ai data lead" data-label="Vaisala Xweather"><span>2024 to now</span><strong>Vaisala Xweather</strong>Science Operations Lead, previously Principal Meteorological Data Scientist and Engineer</li>
+          <li id="role-maxar" data-tags="model cloud ai data lead" data-label="Maxar"><span>2018 to 2024</span><strong>Maxar</strong>Rose from Data Scientist and Engineer to Principal, building cloud HPC systems, serverless pipelines, and client solutions with numerical and deep learning weather models</li>
+          <li id="role-noaa" data-tags="model" data-label="NOAA, as a contractor"><span>2018</span><strong>NOAA, as a contractor</strong>Scientist III supporting the National Earth System Prediction Capability</li>
+          <li id="role-weather-analytics" data-tags="model cloud data lead" data-label="Weather Analytics"><span>2013 to 2018</span><strong>Weather Analytics</strong>Rose from Weather Modeling Meteorologist to Vice President for Earth Sciences, leading a team of meteorologists and building weather models and real-time pipelines on AWS</li>
+          <li id="role-umd" data-tags="model" data-label="University of Maryland"><span>2009 to 2014</span><strong>University of Maryland</strong>Ph.D. and M.S. in Atmospheric and Oceanic Science, after a B.S. in Meteorology from Millersville</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="publications">
+      <div class="wrap stack">
+        <div class="pub-head">
+          <h2>Publications, patents, and talks</h2>
+          <div class="filters" role="group" aria-label="Filter publications">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="paper" aria-pressed="false">Papers</button>
+            <button type="button" data-filter="patent" aria-pressed="false">Patents</button>
+            <button type="button" data-filter="talk" aria-pressed="false">Talks</button>
+          </div>
+        </div>
+        <p class="active-skill" hidden><span>Highlighting <strong></strong></span> <button type="button" class="clear-skill">Show everything</button></p>
+        <ul class="pubs">
+        <li class="pub" data-type="talk" data-tags="model cloud"><a href="https://ams.confex.com/ams/104ANNUAL/meetingapp.cgi/Paper/435707">
+          <span class="pub-year">2024</span>
+          <span class="pub-main"><span class="pub-title">An elastic multiarchitecture cloud-based high performance computing environment for the Global Forecast System</span><span class="pub-authors">S. F. Cecelski, C. Cassidy, N. Lucas, B. Summa, R. Haas, and T. Hartman</span></span>
+          <span class="pub-venue">104th AMS Annual Meeting</span>
+        </a></li>
+        <li class="pub" data-type="patent" data-tags="data"><a href="https://patents.google.com/patent/US11644597B2/en">
+          <span class="pub-year">2023</span>
+          <span class="pub-main"><span class="pub-title">Automated processing and combination of weather data sources for weather severity and risk scoring</span><span class="pub-authors">E. D. Cousins and S. F. Cecelski</span></span>
+          <span class="pub-venue">U.S. patent 11,644,597</span>
+        </a></li>
+        <li class="pub" data-type="patent" data-tags="data"><a href="https://patents.google.com/patent/US10962681B2/en">
+          <span class="pub-year">2021</span>
+          <span class="pub-main"><span class="pub-title">Automated severity-based risk scoring for ice storms and freezing rain</span><span class="pub-authors">E. D. Cousins and S. F. Cecelski</span></span>
+          <span class="pub-venue">U.S. patent 10,962,681</span>
+        </a></li>
+        <li class="pub" data-type="patent" data-tags="data"><a href="https://patents.google.com/patent/US10534784B2/en">
+          <span class="pub-year">2020</span>
+          <span class="pub-main"><span class="pub-title">Formulation and delivery of dynamic, severity-based weather peril scoring</span><span class="pub-authors">E. D. Cousins and S. F. Cecelski</span></span>
+          <span class="pub-venue">U.S. patent 10,534,784</span>
+        </a></li>
+        <li class="pub" data-type="talk" data-tags="model cloud"><a href="https://www.youtube.com/watch?v=c3HIPExo3HI">
+          <span class="pub-year">2019</span>
+          <span class="pub-main"><span class="pub-title">Running HPC in the cloud for global numerical weather prediction</span><span class="pub-authors">S. F. Cecelski</span></span>
+          <span class="pub-venue">AWS re:Invent, session AIM227-S</span>
+        </a></li>
+        <li class="pub" data-type="paper" data-tags="model"><a href="assets/docs/Cecelski_2016.pdf">
+          <span class="pub-year">2016</span>
+          <span class="pub-main"><span class="pub-title">Genesis of Hurricane Julia (2010) within an African easterly wave: Sensitivity to ice microphysics</span><span class="pub-authors">S. F. Cecelski and D.-L. Zhang</span></span>
+          <span class="pub-venue">J. Appl. Meteor. Climatol., 55, 79–92</span>
+        </a></li>
+        <li class="pub" data-type="paper" data-tags="model"><a href="assets/docs/Zhu_2015.pdf">
+          <span class="pub-year">2015</span>
+          <span class="pub-main"><span class="pub-title">Genesis of Tropical Storm Debby (2006) within an African easterly wave: Roles of the bottom-up and midlevel pouch processes</span><span class="pub-authors">L. Zhu, D.-L. Zhang, S. F. Cecelski, and X. Shen</span></span>
+          <span class="pub-venue">J. Atmos. Sci., 72, 2267–2285</span>
+        </a></li>
+        <li class="pub" data-type="paper" data-tags="model"><a href="assets/docs/Cecelski_2014_2.pdf">
+          <span class="pub-year">2014</span>
+          <span class="pub-main"><span class="pub-title">Genesis of Hurricane Julia (2010) within an African easterly wave: Sensitivity analyses of WRF-LETKF ensemble forecasts</span><span class="pub-authors">S. F. Cecelski and D.-L. Zhang</span></span>
+          <span class="pub-venue">J. Atmos. Sci., 71, 3180–3201</span>
+        </a></li>
+        <li class="pub" data-type="paper" data-tags="model"><a href="assets/docs/Cecelski_2014_1.pdf">
+          <span class="pub-year">2014</span>
+          <span class="pub-main"><span class="pub-title">Genesis of Hurricane Julia (2010) within an African easterly wave: Developing and nondeveloping members from WRF–LETKF ensemble forecasts</span><span class="pub-authors">S. F. Cecelski, D.-L. Zhang, and T. Miyoshi</span></span>
+          <span class="pub-venue">J. Atmos. Sci., 71, 2763–2781</span>
+        </a></li>
+        <li class="pub" data-type="paper" data-tags="model"><a href="assets/docs/Cecelski_2013.pdf">
+          <span class="pub-year">2013</span>
+          <span class="pub-main"><span class="pub-title">Genesis of Hurricane Julia (2010) within an African easterly wave: Low-level vortices and upper-level warming</span><span class="pub-authors">S. F. Cecelski and D.-L. Zhang</span></span>
+          <span class="pub-venue">J. Atmos. Sci., 70, 3799–3817</span>
+        </a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <p>Working on a hard weather problem? Let's talk.</p>
+      <nav aria-label="Contact">
+        <a href="https://www.linkedin.com/in/stefan-cecelski-43874654">LinkedIn</a>
+        <a href="https://github.com/stefanc-wx">GitHub</a>
+        <a href="assets/docs/Cecelski_cv.pdf">CV (PDF)</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
