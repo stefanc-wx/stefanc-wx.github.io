@@ -5,7 +5,7 @@ on:
     branches: [master]
   schedule:
     # After every model's 00Z or 12Z run has arrived (about 08Z and 20Z) and before the next runs start to (about 10Z and 22Z)
-    - cron: '37 8,20 * * *'
+    - cron: '37 8,9,20,21 * * *'
   workflow_dispatch:
 permissions:
   contents: write
