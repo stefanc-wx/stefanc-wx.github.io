@@ -14,7 +14,7 @@
   const has = (el, skill) => el.dataset.tags.split(' ').includes(skill);
   const plural = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
   const links = (sel, skill) => tagged.filter((el) => el.matches(sel) && has(el, skill)).map((el) => [el.dataset.label, '#' + el.id]);
-  const published = (skill) => [['paper', 'journal paper'], ['patent', 'patent'], ['talk', 'talk']]
+  const published = (skill) => [['paper', 'journal paper'], ['patent', 'patent'], ['article', 'article'], ['talk', 'talk']]
     .map(([type, name]) => [tagged.filter((el) => el.dataset.type === type && has(el, skill)).length, name])
     .filter(([n]) => n).map(([n, name]) => [plural(n, name), '#publications']);
 
